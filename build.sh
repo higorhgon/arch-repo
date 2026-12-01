@@ -7,6 +7,7 @@ set -euo pipefail
 shopt -s inherit_errexit
 
 repo_dir=$(realpath "$1")
+script_dir=$(dirname "$(realpath "$0")")
 repo_name=${REPO_NAME:-higorhgon}
 work_dir=$(mktemp -d)
 expected=()
@@ -30,7 +31,12 @@ build_package() {
 		branch=${url#*#}
 		url=${url%%#*}
 	fi
-	if [[ $url == */PKGBUILD ]]; then
+	if [[ $url == local ]]; then
+		# PKGBUILD guardado aqui mesmo, em pkgbuilds/
+		mkdir -p "$work_dir/$name"
+		cp -r "$script_dir/$(dirname "$path")/." "$work_dir/$name"
+		cd "$work_dir/$name"
+	elif [[ $url == */PKGBUILD ]]; then
 		# Um PKGBUILD publicado pelo próprio app, como o da última release
 		mkdir -p "$work_dir/$name"
 		curl --fail --silent --show-error --location --output "$work_dir/$name/PKGBUILD" "$url" >&2

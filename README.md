@@ -10,6 +10,8 @@ Actions e publicado na release [`x86_64`](../../releases/tag/x86_64).
 | `herdr-git` | [herdr](https://github.com/higorhgon/herdr), fork com dimming dos panes no estilo do Ghostty e tema do Omarchy; substitui o `herdr` do Omarchy |
 | `gmk67-git` | [GMK67](https://github.com/higorhgon/gmk67-rgb), luzes, teclas e macros do teclado Zuoya GMK67 em C++/Qt, com efeitos animados ao vivo |
 | `monitor-noticias-bin` | [Monitor de notícias](https://github.com/Nerqs/monitor-noticias), notícias de tecnologia e falhas críticas priorizadas para a sua stack (de um colega; o PKGBUILD é o que ele publica em cada release) |
+| `brother-dcpl1632w-lpr-bin` | Driver de impressão (CUPS) da Brother DCP-L1632W(V) |
+| `brscan5` | Driver de scanner (SANE) da Brother, versão 1.8.1, com os links em `/etc/opt` que o pacote do AUR não cria |
 
 ## Uso
 
@@ -65,8 +67,8 @@ sudo pacman -Sy && pacman -Sl higorhgon
 ```
 
 O hook recoloca o `Include` antes do `[core]`. Com isso, este repositório tem
-prioridade sobre os oficiais quando um pacote tem o mesmo nome. Hoje nenhum
-tem: os nomes daqui só existem aqui.
+prioridade sobre os oficiais quando um pacote tem o mesmo nome. Dos oficiais,
+nenhum tem. O `brscan5` também existe no AUR, e a versão daqui vence a de lá.
 
 ## Como funciona
 
@@ -83,4 +85,6 @@ tem: os nomes daqui só existem aqui.
 - O `herdr-git` compila a última release estável do herdr com os commits do
   fork por cima, então cada release nova chega no build diário seguinte.
 
-Para incluir um app, acrescente uma linha ao `packages.txt`.
+Para incluir um app, acrescente uma linha ao `packages.txt`. Um pacote sem
+repositório próprio, como os drivers da Brother, guarda o `PKGBUILD` em
+`pkgbuilds/<nome>/` e usa `local` no lugar da URL.

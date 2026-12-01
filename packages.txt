@@ -1,8 +1,11 @@
 # Pacotes do repositório: nome, repositório git do app (url#branch para outro
 # branch que não o padrão) e caminho do PKGBUILD nele. Uma URL terminada em
 # /PKGBUILD baixa esse arquivo direto; o caminho então é só PKGBUILD.
+# "local" usa o PKGBUILD guardado aqui, no caminho dado.
 omajim-git   https://github.com/higorhgon/omajim.git   pkgbuild/PKGBUILD
 omapass-git  https://github.com/higorhgon/omapass.git  packaging/PKGBUILD
 herdr-git    https://github.com/higorhgon/herdr.git#omarchy    packaging/arch/PKGBUILD
 gmk67-git    https://github.com/higorhgon/gmk67-rgb.git#main    pkgbuild/PKGBUILD
 monitor-noticias-bin  https://github.com/Nerqs/monitor-noticias/releases/latest/download/PKGBUILD  PKGBUILD
+brother-dcpl1632w-lpr-bin  local  pkgbuilds/brother-dcpl1632w-lpr-bin/PKGBUILD
+brscan5  local  pkgbuilds/brscan5/PKGBUILD

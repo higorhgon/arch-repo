@@ -1,0 +1,38 @@
+# Maintainer: higorhgon
+pkgname=brother-dcpl1632w-lpr-bin
+_model=DCPL1632W
+pkgver=4.4.3
+_debrel=0
+pkgrel=1
+pkgdesc="LPR/CUPS driver for Brother DCP-L1632W(V) printer"
+arch=("x86_64")
+url="https://support.brother.com/g/b/producttop.aspx?c=us_ot&lang=en&prod=dcpl1632w_us_eu_as"
+license=("custom")
+depends=("cups" "perl")
+options=("!strip")
+source=("https://download.brother.com/welcome/dlf106429/dcpl1632wpdrv-${pkgver}-${_debrel}.amd64.deb")
+sha256sums=('35a50e28c61cd0dfacbc2a0f64d4d04cef8bd2d5f14b68012d87695ed09e661a')
+package() {
+    bsdtar -xf data.tar.xz -C "${pkgdir}"
+
+    local _opt=/opt/brother/Printers/$_model
+
+    # o que o postinst faria
+    ln -s x86_64/rawtobr3        "$pkgdir$_opt/lpd/rawtobr3"
+    ln -s x86_64/brprintconflsr3 "$pkgdir$_opt/lpd/brprintconflsr3"
+    ln -s "$_opt/inf/br${_model}rc" "$pkgdir/etc/opt/brother/Printers/$_model/inf/br${_model}rc"
+    ln -s "$_opt/inf/br${_model}rc" "$pkgdir$_opt/lpd/inf/br${_model}rc"
+
+    install -d "$pkgdir/usr/lib/cups/filter" "$pkgdir/usr/share/cups/model" "$pkgdir/usr/bin"
+    ln -s "$_opt/cupswrapper/lpdwrapper" "$pkgdir/usr/lib/cups/filter/brother_lpdwrapper_$_model"
+    ln -s "$_opt/cupswrapper/brother-$_model-cups-en.ppd" "$pkgdir/usr/share/cups/model/"
+
+    printf '#!/bin/sh\n%s/lpd/brprintconflsr3 -P %s "$@"\n' "$_opt" "$_model" \
+        > "$pkgdir/usr/bin/brprintconflsr3_$_model"
+    chmod 755 "$pkgdir/usr/bin/brprintconflsr3_$_model"
+
+    # remove o que não serve no Arch
+    rm -rf "$pkgdir$_opt/lpd/i686" "$pkgdir/var" "$pkgdir/usr/share/doc"
+
+    install -Dm644 "$pkgdir$_opt/LICENSE_ENG.txt" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
