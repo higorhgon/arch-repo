@@ -29,7 +29,7 @@ jobs:
         shell: bash
     steps:
       - name: Instalar ferramentas
-        run: pacman -Syu --noconfirm --needed git github-cli ccache
+        run: pacman -Syu --noconfirm --needed git github-cli ccache sccache
 
       - uses: actions/checkout@v4
 
@@ -42,6 +42,14 @@ jobs:
           key: arch-build-cache-${{ github.run_id }}
           restore-keys: |
             arch-build-cache-
+
+      # O sccache inclui o compilador e os argumentos na chave de cada crate.
+      - uses: actions/cache/restore@v4
+        id: rust-cache
+        with:
+          path: .cache/rust/dvrview-git
+          key: arch-rust-dvrview-${{ runner.arch }}-${{ github.run_id }}
+          restore-keys: arch-rust-dvrview-${{ runner.arch }}-
 
       - name: Preparar usuário de build
         run: |
@@ -66,12 +74,20 @@ jobs:
       - name: Compilar
         env:
           CCACHE_DIR: ${{ github.workspace }}/.cache/ccache
+          RUST_CACHE_ROOT: ${{ github.workspace }}/.cache/rust
           CCACHE_MAXSIZE: 500M
           CCACHE_COMPRESS: "1"
           SRCDEST: ${{ github.workspace }}/.cache/srcdest
         run: |
-          sudo -u builder --preserve-env=REPO_NAME,CCACHE_DIR,CCACHE_MAXSIZE,CCACHE_COMPRESS,SRCDEST ./build.sh repo
+          sudo -u builder --preserve-env=REPO_NAME,CCACHE_DIR,CCACHE_MAXSIZE,CCACHE_COMPRESS,SRCDEST,RUST_CACHE_ROOT ./build.sh repo
           sudo -u builder --preserve-env=CCACHE_DIR ccache -s || true
+
+      - name: Salvar cache Rust atualizado
+        if: hashFiles('.cache/rust/dvrview-built') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/rust/dvrview-git
+          key: ${{ steps.rust-cache.outputs.cache-primary-key }}
 
       - name: Publicar
         run: |

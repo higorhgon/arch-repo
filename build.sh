@@ -60,7 +60,19 @@ build_package() {
 	done
 
 	if ((missing)); then
+		if [[ $name == dvrview-git && -n ${RUST_CACHE_ROOT:-} ]]; then
+			export RUSTC_WRAPPER=sccache SCCACHE_DIR="$RUST_CACHE_ROOT/$name"
+			export SCCACHE_CACHE_SIZE=1G CARGO_INCREMENTAL=0
+			mkdir -p "$SCCACHE_DIR"
+			# makepkg inclui o caminho de compilação nas opções de debug do Rust.
+			export BUILDDIR="$RUST_CACHE_ROOT/../makepkg"
+			mkdir -p "$BUILDDIR"
+		fi
 		makepkg --syncdeps --noconfirm --force >&2
+		if [[ $name == dvrview-git && -n ${RUST_CACHE_ROOT:-} ]]; then
+			sccache --show-stats >&2
+			touch "$RUST_CACHE_ROOT/dvrview-built"
+		fi
 		for file in "${files[@]}"; do
 			cp "$file" "$repo_dir/$(published_name "$file")"
 		done
